@@ -1,7 +1,21 @@
 {
   "name": "sleepy-countdown",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A configurable React countdown timer component with modern, classic, and minimal designs.",
+  "author": {
+    "name": "Isaac Yep",
+    "email": "anthonybenchyep@gmail.com",
+    "url": "https://github.com/anthonybench"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/anthonybench/sleepy-countdown#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anthonybench/sleepy-countdown.git"
+  },
+  "bugs": {
+    "url": "https://github.com/anthonybench/sleepy-countdown/issues"
+  },
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -29,11 +43,22 @@
   },
   "keywords": [
     "react",
+    "react-component",
     "countdown",
+    "countdown-timer",
     "timer",
-    "component"
+    "clock",
+    "date",
+    "typescript",
+    "ui",
+    "catppuccin"
   ],
-  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "react": ">=18",
     "react-dom": ">=18"

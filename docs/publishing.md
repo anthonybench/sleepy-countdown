@@ -8,6 +8,12 @@ to npm — two different services, see the FAQ at the bottom.)
 This guide assumes you've already got the package building (`npm run build`) and tests
 passing (`npm test`) — which they do.
 
+> **Status:** `sleepy-countdown` is already live at
+> <https://www.npmjs.com/package/sleepy-countdown> under the `sleepyboy` account. Steps 1–3
+> are one-time setup you've done; for a routine release, jump to
+> [step 5](#5-preview-exactly-what-will-ship-no-account-needed) or the
+> [TL;DR](#tldr).
+
 ---
 
 ## 1. Do you need an npm account? Yes.
@@ -42,32 +48,30 @@ npm whoami        # should print your npm username
 
 You only have to do this once per machine (the credentials are saved in `~/.npmrc`).
 
-## 3. Claim the name (check it's available)
+## 3. Claim the name (already done)
 
-Package names on npm are **globally unique and first-come-first-served**. Before you
-get attached to `sleepy-countdown`, check whether it's taken:
+Package names on npm are **globally unique and first-come-first-served** — and
+`sleepy-countdown` is ours. `npm view sleepy-countdown` now prints the package's info
+rather than a 404, which is how you check ownership of any name:
 
 ```bash
-npm view sleepy-countdown
+npm view sleepy-countdown          # metadata for the latest published version
+npm view sleepy-countdown versions # every version ever published
 ```
 
-- **"404 / not found"** → the name is free, you can have it. 🎉
-- **It prints package info** → someone already owns that name. You'll need to either
-  pick a different name (edit `name` in `package.json`) or publish under a **scope**
-  tied to your username, e.g. `@yourusername/sleepy-countdown`. Scoped names are
-  always available to you because they live under your namespace.
-
-> If you go scoped, your install command becomes `npm install @yourusername/sleepy-countdown`,
-> and you must publish with `--access public` (see step 6) because scoped packages are
-> private by default.
+- **"404 / not found"** → the name is free.
+- **It prints package info** → someone owns it. If that someone weren't you, the options
+  would be a different `name` in `package.json`, or a **scope** tied to your username
+  (`@yourusername/sleepy-countdown`) — scoped names are always available in your own
+  namespace, but need `--access public` on publish (see step 6).
 
 ## 4. A pre-flight checklist
 
 A few things that are easy to get wrong the first time:
 
-- **`version`** — npm refuses to publish a version that already exists. Your first
-  publish uses `0.1.0` (what's in `package.json` now). Every later publish needs a
-  *new, higher* version (see step 7).
+- **`version`** — npm refuses to publish a version that already exists. `0.1.0` is taken
+  (the first release); `package.json` now reads `1.0.0`. Every publish needs a *new,
+  higher* version (see step 7).
 - **`files`** — `package.json` lists `"files": ["dist"]`, so only the built output
   ships. Good: consumers don't download your `src/`, `tests/`, or `examples/`.
 - **Build freshness** — the package ships `dist/`, which is git-ignored and built on
@@ -75,7 +79,14 @@ A few things that are easy to get wrong the first time:
   runs **automatically** right before publishing, so you can never accidentally publish
   stale or untested code.
 - **`README.md`** — this becomes the package's front page on npmjs.com. Yours is ready.
+  Note that its screenshots use absolute `raw.githubusercontent.com` URLs, because npm
+  renders the README on its own domain where relative image paths break. An image only
+  shows up on the npm page once the file is committed and pushed to `main` —
+  see [`docs/assets/README.md`](./assets/README.md).
 - **`LICENSE`** — present (MIT), so people know they're allowed to use it.
+- **Sidebar metadata** — `repository`, `homepage`, `bugs`, `author`, `keywords`, and
+  `engines` in `package.json` are what populate the npm page's sidebar (the GitHub link,
+  the issues link, the keyword chips). They're set; keep them accurate.
 
 ## 5. Preview exactly what will ship (no account needed)
 
@@ -124,14 +135,23 @@ which bumps `package.json`, commits, and creates a git tag in one step. Pick the
 per [semver](https://semver.org):
 
 ```bash
-npm version patch   # 0.1.0 → 0.1.1   bug fixes
-npm version minor   # 0.1.0 → 0.2.0   new features, backwards-compatible
-npm version major   # 0.1.0 → 1.0.0   breaking changes
+npm version patch   # 1.0.0 → 1.0.1   bug fixes
+npm version minor   # 1.0.0 → 1.1.0   new features, backwards-compatible
+npm version major   # 1.0.0 → 2.0.0   breaking changes
 npm publish
 ```
 
-Typical update loop: make changes → `npm version patch` → `npm publish`. While the API
-is still young, staying on `0.x` signals "things may still change."
+Typical update loop: make changes → `npm version patch` → `npm publish`.
+
+Now that we're at `1.0.0`, the version number is a **promise**: the props in the README
+won't change shape without a major bump. That includes the `--sleepy-countdown-*` CSS
+variables and the `sleepy-`-prefixed class names — consumers style against them, so
+renaming one is a breaking change even though no TypeScript signature moved.
+
+> **Downstream:** [`countdown-timers`](https://github.com/anthonybench/countdown-timers)
+> depends on this package. Publish here **first**, then bump its `package.json` — its
+> Docker build runs `npm ci` against the public registry, so it can't build against a
+> version that isn't live yet.
 
 ## 8. Made a mistake? (unpublish — carefully)
 
@@ -156,8 +176,9 @@ pointing users to the fixed version.
 No. GitHub stores your *source code and history* (you `git push` to it). npm stores the
 *built, installable package* (you `npm publish` to it). Many libraries do both — source
 on GitHub, releases on npm — but they're independent. You can publish to npm without
-GitHub, and vice versa. Linking them is optional but nice: set a `"repository"` field in
-`package.json` so npmjs.com shows a link back to your GitHub repo.
+GitHub, and vice versa. Linking them is optional but nice, and this package does it: the
+`"repository"` field in `package.json` is why npmjs.com shows a link back to the GitHub
+repo.
 
 **Does it cost anything?** No. Public packages are free to publish and free to install.
 (npm only charges for *private* packages.)
@@ -175,7 +196,7 @@ feels comfortable.
 
 ```bash
 npm login                 # once per machine (needs a verified npm account + 2FA)
-npm view sleepy-countdown # check the name is free
+npm view sleepy-countdown # confirm what's currently live
 npm publish --dry-run     # preview what ships
 npm publish               # go live  (add --access public if the name is @scoped)
 # later, for updates:

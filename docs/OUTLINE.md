@@ -130,8 +130,16 @@ sleepy-countdown/
 ├── examples/               # a tiny demo app to develop against (not published)
 │   └── App.tsx
 │
-└── tests/                  # automated tests (not published)
-    └── SleepyCountdown.test.tsx
+├── tests/                  # automated tests (not published)
+│   └── SleepyCountdown.test.tsx
+│
+└── docs/                   # prose docs (not published)
+    ├── SPEC.md             # what the component does
+    ├── OUTLINE.md          # (this file)
+    ├── style_inheritence.md# the theming contract
+    ├── test_drive.md       # running the demo and the tests
+    ├── publishing.md       # releasing to npm
+    └── assets/             # README screenshots (see assets/README.md)
 ```
 
 ### What each top-level file does
