@@ -1,6 +1,6 @@
 {
   "name": "sleepy-countdown",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A configurable React countdown timer component with modern, classic, and minimal designs.",
   "author": {
     "name": "Isaac Yep",

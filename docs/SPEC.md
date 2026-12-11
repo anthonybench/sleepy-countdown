@@ -19,6 +19,7 @@ The component is a countdown timer that can be provided the following props:
   - `modern`: a sleek, rounded design (default)
   - `classic`: an old-fashion looking timer that looks like a card flipping mechanism
   - `minimal`: minimalist style
+7. `show_target`: whether to display the target date at the bottom of the component, in muted text (default `true`). Date only at `day` resolution; date and time otherwise.
 
 ## Visual Requirements:
 - the `title` should be at the top, followed by `description` under it, and below that the actual live countdown timer

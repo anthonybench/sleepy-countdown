@@ -47,6 +47,21 @@ function buildUnits(parts: TimeParts, resolution: Resolution): DisplayUnit[] {
 }
 
 /**
+ * Human-readable target date, in the viewer's locale and timezone. Day-resolution
+ * timers show the date only; finer resolutions include the time of day.
+ */
+function formatTarget(target: Date | string | number, resolution: Resolution): string | null {
+  const date = target instanceof Date ? target : new Date(target);
+  if (Number.isNaN(date.getTime())) return null;
+  return date.toLocaleString(
+    undefined,
+    resolution === 'day'
+      ? { dateStyle: 'medium' }
+      : { dateStyle: 'medium', timeStyle: 'short' },
+  );
+}
+
+/**
  * A countdown timer to `target`, rendered in one of three pre-designed styles.
  * Once the target passes, the timer is replaced by `end_message` (the frame
  * keeps its size, so the layout doesn't jump).
@@ -58,6 +73,7 @@ export function SleepyCountdown({
   title,
   description,
   type = 'modern',
+  show_target = true,
   className,
   style,
 }: SleepyCountdownProps) {
@@ -69,6 +85,7 @@ export function SleepyCountdown({
     <CountdownFrame
       title={title}
       description={description}
+      footer={show_target ? formatTarget(target, resolution) : null}
       type={type}
       className={className}
       style={style}

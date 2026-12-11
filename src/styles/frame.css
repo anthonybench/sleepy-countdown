@@ -90,3 +90,12 @@
   font-weight: 600;
   color: var(--sleepy-countdown-fg);
 }
+
+/* Target date, under the timer. Always present (when enabled) so ending never resizes. */
+.sleepy-countdown__target {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  color: var(--sleepy-countdown-muted);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}

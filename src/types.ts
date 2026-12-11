@@ -17,6 +17,11 @@ export interface SleepyCountdownProps {
   title?: ReactNode;
   /** Muted text shown below the title. */
   description?: ReactNode;
+  /**
+   * Show the target date in small muted text at the bottom of the card
+   * (default `true`). Time of day is included unless `resolution` is `'day'`.
+   */
+  show_target?: boolean;
   /** Pre-designed style (default `'modern'`). */
   type?: CountdownType;
   /** Extra class on the root element, for consumer styling. */

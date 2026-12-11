@@ -9,10 +9,10 @@ This guide assumes you've already got the package building (`npm run build`) and
 passing (`npm test`) — which they do.
 
 > **Status:** `sleepy-countdown` is already live at
-> <https://www.npmjs.com/package/sleepy-countdown> under the `sleepyboy` account. Steps 1–3
-> are one-time setup you've done; for a routine release, jump to
-> [step 5](#5-preview-exactly-what-will-ship-no-account-needed) or the
-> [TL;DR](#tldr).
+> <https://www.npmjs.com/package/sleepy-countdown> under the `sleepyboy` account, and
+> releases are published by GitHub Actions. See
+> [Automated publishing](#automated-publishing-github-actions). Steps 1–7 cover the
+> manual route, which still works as a fallback.
 
 ---
 
@@ -153,6 +153,53 @@ renaming one is a breaking change even though no TypeScript signature moved.
 > Docker build runs `npm ci` against the public registry, so it can't build against a
 > version that isn't live yet.
 
+## Automated publishing (GitHub Actions)
+
+Publishing normally happens **in CI, not from your laptop.**
+[`.github/workflows/publish.yml`](../.github/workflows/publish.yml) runs on every push
+to `main`, and merging a PR counts as a push. Each run:
+
+1. installs dependencies and runs `npm test`, every time;
+2. checks whether the `version` in `package.json` is already on npm;
+3. if it **isn't** there yet, runs `npm publish` (with signed
+   [provenance](https://docs.npmjs.com/generating-provenance-statements)), then creates
+   the `vX.Y.Z` git tag and a GitHub release with auto-generated notes.
+
+Pushes that don't bump the version just run the tests and stop, with a notice. **So a
+release is just a version bump that lands on `main`:**
+
+```bash
+npm version minor --no-git-tag-version   # bump package.json + lockfile; CI makes the tag
+git commit -am "1.2.0: …"
+git push                                  # or merge the PR → CI publishes
+```
+
+Use `--no-git-tag-version`, or delete the local tag before pushing. The workflow creates
+the tag itself, and it skips that step if the tag is already on the remote.
+
+You can also run the workflow by hand: **Actions → Publish to npm → Run workflow**.
+
+### One-time setup: trusted publishing
+
+The workflow authenticates with npm
+[**trusted publishing**](https://docs.npmjs.com/trusted-publishers) (OIDC). That means
+**no `NPM_TOKEN` secret** to create, store, or rotate. GitHub proves to npm that the run
+came from this repo's workflow. Set it up once on npmjs.com:
+
+1. <https://www.npmjs.com/package/sleepy-countdown/access> (the package's **Settings**
+   tab) → **Trusted Publisher** → **GitHub Actions**.
+2. Organization or user: `anthonybench` · Repository: `sleepy-countdown` · Workflow
+   filename: `publish.yml` · Environment: *(leave blank)*. Save.
+3. Optional, but recommended once a CI publish has succeeded: on the same page, set
+   **Publishing access** to *"Require two-factor authentication and disallow tokens"*.
+   Then only the workflow (or you with 2FA) can publish.
+
+**Do this before pushing a version bump.** Otherwise the publish step fails with an auth
+error. If that happens, finish the setup and re-run the job, which is safe because
+nothing was published.
+
+Manual `npm publish` from your machine (the steps above) still works as a fallback.
+
 ## 8. Made a mistake? (unpublish — carefully)
 
 npm strongly discourages removing published versions because other people's projects
@@ -186,12 +233,6 @@ repo.
 **Can I try it privately first?** Yes — `npm publish --dry-run` and `npm pack` (step 5)
 let you rehearse the whole thing and inspect the output without anything going public.
 
-**What if I want automated publishing later?** You can publish from CI (e.g. a GitHub
-Action on every git tag) using an npm **automation token** instead of interactive login,
-and add **provenance** (`npm publish --provenance`) so consumers can verify the package
-was built from your public source. That's an optional upgrade once manual publishing
-feels comfortable.
-
 ## TL;DR
 
 ```bash
@@ -199,6 +240,6 @@ npm login                 # once per machine (needs a verified npm account + 2FA
 npm view sleepy-countdown # confirm what's currently live
 npm publish --dry-run     # preview what ships
 npm publish               # go live  (add --access public if the name is @scoped)
-# later, for updates:
-npm version patch && npm publish
+# routine updates — CI publishes when the bump lands on main:
+npm version patch --no-git-tag-version && git commit -am "x.y.z" && git push
 ```

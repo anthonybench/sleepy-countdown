@@ -83,6 +83,7 @@ them in one grid without the layout going ragged.
 | `title` | `ReactNode` | — | Heading shown above the timer. |
 | `description` | `ReactNode` | — | Muted text shown below the title. |
 | `end_message` | `ReactNode` | `'Countdown has ended.'` | Replaces the timer once `target` passes. |
+| `show_target` | `boolean` | `true` | Show the target date under the timer, in the viewer's locale. Date only at `resolution="day"`, date + time otherwise. |
 | `className` | `string` | — | Extra class on the root element. |
 | `style` | `CSSProperties` | — | Inline styles / CSS-variable overrides on the root element. |
 
@@ -198,7 +199,7 @@ npm run build    # tsup → dist/ (ESM + CJS + .d.ts)
 - [Project outline](docs/OUTLINE.md) — repository layout, and how npm packages work
 - [Style inheritance](docs/style_inheritence.md) — the theming contract in full
 - [Test drive](docs/test_drive.md) — running the demo and the tests
-- [Publishing](docs/publishing.md) — release to npm
+- [Publishing](docs/publishing.md) — release to npm (automated on push to `main`)
 
 ## License
 

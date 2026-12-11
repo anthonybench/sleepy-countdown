@@ -105,6 +105,8 @@ sleepy-countdown/
 ├── LICENSE                 # open-source license text
 ├── .gitignore              # keep node_modules/ and dist/ out of git
 ├── .npmignore              # (optional) extra files to exclude from publish
+├── .github/workflows/
+│   └── publish.yml         # CI: test on every push to main; npm publish on a version bump
 │
 ├── src/                    # ← all source code you write lives here
 │   ├── index.ts            # public entry point — re-exports the public API
@@ -228,6 +230,7 @@ the build, so it doesn't belong in source control).
     title?: string;                // shown at the top
     description?: string;          // muted text below the title
     type?: CountdownType;          // default 'modern'
+    show_target?: boolean;         // default true; target date shown under the timer
   }
   ```
 

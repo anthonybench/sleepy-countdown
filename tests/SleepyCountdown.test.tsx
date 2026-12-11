@@ -37,4 +37,30 @@ describe('SleepyCountdown', () => {
     );
     expect(screen.getByText('Done!')).toBeTruthy();
   });
+
+  it('shows the target date by default, date-only at resolution="day"', () => {
+    const target = new Date(2030, 0, 15, 9, 30);
+    const { container } = render(<SleepyCountdown target={target} resolution="day" />);
+    const footer = container.querySelector('.sleepy-countdown__target');
+    expect(footer?.textContent).toBe(target.toLocaleString(undefined, { dateStyle: 'medium' }));
+  });
+
+  it('includes the time of day at finer resolutions', () => {
+    const target = new Date(2030, 0, 15, 9, 30);
+    const { container } = render(<SleepyCountdown target={target} resolution="minute" />);
+    const footer = container.querySelector('.sleepy-countdown__target');
+    expect(footer?.textContent).toBe(
+      target.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
+    );
+  });
+
+  it('keeps the target date after the countdown ends', () => {
+    const { container } = render(<SleepyCountdown target={new Date(Date.now() - 1000)} />);
+    expect(container.querySelector('.sleepy-countdown__target')).not.toBeNull();
+  });
+
+  it('hides the target date with show_target={false}', () => {
+    const { container } = render(<SleepyCountdown target={future()} show_target={false} />);
+    expect(container.querySelector('.sleepy-countdown__target')).toBeNull();
+  });
 });
